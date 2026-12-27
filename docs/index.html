@@ -1,57 +1,427 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-  <title>haralampi</title>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href="/icon.png" />
-  <link rel="stylesheet" href="/main.css" />
-  <style>
-    section:nth-of-type(1) {
-      background-image: url('./p1.svg');
-    }
-    section:nth-of-type(2) {
-      background-image: url('./p2.svg');
-    }
-    section:nth-of-type(3) {
-      background-image: url('./p3.svg');
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haralampi Staykov</title>
+<meta name="description" content="Haralampi Staykov, creative technologist and technical manager. Get in touch by email at work@haralampi.com or on LinkedIn.">
+<link rel="canonical" href="https://haralampi.com/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1e9d8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101b30" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Haralampi Staykov">
+<meta property="og:url" content="https://haralampi.com/">
+<meta property="og:title" content="Haralampi Staykov">
+<meta property="og:description" content="Creative technologist and technical manager. Get in touch: work@haralampi.com">
+<meta property="og:image" content="https://haralampi.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Haralampi Staykov. Stylised line portrait crossing a red disc.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/font/Quicksand.woff" as="font" type="font/woff" crossorigin>
+<script>
+/* A theme chosen with the button wins over the system setting; applied before first paint. */
+(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Haralampi Staykov","url":"https://haralampi.com/","jobTitle":"Creative technologist and technical manager","email":"mailto:work@haralampi.com","sameAs":["https://www.linkedin.com/in/haralampi/"]}
+</script>
+<style>
+/* A two-colour print: ink and one spot colour on paper.
+   One rule runs through the page: whatever crosses the spot colour is knocked out to the page colour.
+   Everything is in this one file; the only other requests are the font and the portrait. */
+@font-face{
+  font-family:"Quicksand Web";
+  src:url("/font/Quicksand.woff") format("woff");
+  font-weight:300 700;font-style:normal;font-display:swap;
+}
+:root{
+  --paper:#f1e9d8;
+  --ink:#16130f;
+  --spot:#eb4d2f;
+  --on-spot:var(--paper); /* the colour of anything that sits on the spot colour */
+  --grain:.16;--grain-blend:multiply;
+  --moon:block;--sun:none; /* which icon the theme button shows */
+  color-scheme:light;
+
+  --sans:"Quicksand Web",system-ui,"Segoe UI",sans-serif;
+  --vh:100vh;
+  --pad:clamp(1.125rem,4vw,4rem);
+  --pl:max(var(--pad),env(safe-area-inset-left,0px));
+  --pr:max(var(--pad),env(safe-area-inset-right,0px));
+  --pt:max(var(--pad),env(safe-area-inset-top,0px));
+  --pb:max(var(--pad),env(safe-area-inset-bottom,0px));
+  --measure:calc(100vw - var(--pl) - var(--pr));
+  /* Height of the card: the window, or what the text column needs when the window is very short (then the page scrolls). */
+  --ch:max(var(--vh),23rem,calc(var(--pt) + var(--pb) + var(--name) * .925 + var(--role) * 1.2 + var(--link) * 4.7 + 3.5rem));
+
+  /* Landscape: the name is a one-line masthead set margin to margin (its ink is 8.49em wide). */
+  --name:min(calc(var(--measure) / 8.49),25vh);
+  /* The portrait (777 x 842, line art) takes the height left under the masthead,
+     but never so much width that the text column beside it drops below 21rem. */
+  --ph:min(calc(var(--vh) - var(--pt) - var(--name) * 1.03),calc((100vw - var(--pl) - 23rem) / .9228));
+  --pw:calc(var(--ph) * .9228);
+  /* The spot disc sits behind the head and rises into the lower half of the name. */
+  --rise:calc(var(--name) * .6);
+  --r:calc(var(--ph) * .27 + var(--rise));
+  /* Its right edge is on the page margin (but always clear of the hair), unless centring on the head would put it further left. */
+  --dr:max(min(var(--pr),calc(var(--pw) * .09)),calc(var(--pw) * .37 - var(--r)));
+  /* Text column: the room left beside the portrait. The addresses are sized so the widest row always fits in it
+     (email + Copy + arrow is about 11.2em + 6 label-ems + 1.75rem; LinkedIn + arrow about 13.2em + .75rem). */
+  --room:calc(100vw - var(--pw) - var(--pl) - 2rem);
+  --link:min(clamp(1.25rem,.7rem + 1.85vw,3.5rem),calc((var(--room) - var(--label) * 6 - 1.75rem) / 11.2),calc((var(--room) - .75rem) / 13.2));
+  --col:min(var(--room),calc(var(--link) * 15.5 + var(--label) * 7.6 + 1rem));
+  --label:clamp(.75rem,.62rem + .3vw,1.0625rem);
+  --role:clamp(1.0625rem,.7rem + 1.05vw,2.125rem);
+}
+/* Dark: night-blue page, cream ink, the same spot colour. Follows the system unless the button was used.
+   (The two blocks below are the same on purpose: one for the system setting, one for the button.) */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#101b30;--ink:#f2ecdb;--grain:.3;--grain-blend:soft-light;--moon:none;--sun:block;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101b30;--ink:#f2ecdb;--grain:.3;--grain-blend:soft-light;--moon:none;--sun:block;color-scheme:dark;
+}
+@supports (height:100dvh){:root{--vh:100dvh}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:400 1rem/1.3 var(--sans);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-synthesis:none;overflow-x:hidden;
+}
+::selection{background:var(--spot);color:var(--on-spot);-webkit-text-fill-color:var(--on-spot)}
+
+.card{
+  position:relative;display:flex;flex-direction:column;
+  min-height:var(--ch);overflow:hidden;
+  padding:var(--pt) var(--pr) var(--pb) var(--pl);
+  --mx:0px;--my:0px; /* how far the disc has drifted towards the pointer (set by the script below) */
+}
+/* Paper tooth: one tiled noise plate over ink, spot and paper alike. */
+.card::after{
+  content:"";position:absolute;inset:0;z-index:9;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:var(--grain);mix-blend-mode:var(--grain-blend);
+}
+
+/* ---------- name ---------- */
+h1{
+  position:relative;z-index:1;
+  /* cap height on the top margin, first stem on the left margin; the box runs on to the right page edge,
+     so the fitted line has slack and a wider fallback font is still painted */
+  margin:-.175em calc(var(--pr) * -1) -.12em -.094em;
+  padding-bottom:.12em;            /* room for the descenders inside the box (see below) */
+  font:400 var(--name)/1 var(--sans);letter-spacing:-.015em;
+  overflow-wrap:anywhere;          /* with enlarged text spacing the name wraps rather than being cut */
+}
+h1 span{white-space:nowrap}
+/* The letters that cross the disc are knocked out too: the text is filled with a picture of the disc,
+   page-coloured inside it and ink-coloured outside, in the heading's own coordinates. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  h1{
+    background:radial-gradient(circle var(--r)
+      at right calc(var(--dr) + var(--r) - var(--mx))
+         top calc(var(--ch) - var(--ph) - var(--rise) + var(--r) - var(--pt) + var(--name) * .175 + var(--my)),
+      var(--on-spot) calc(100% - .6px),var(--ink) 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+}
+
+/* ---------- role ---------- */
+.role{
+  position:relative;z-index:1;
+  margin:calc(var(--name) * .1) 0 0;max-width:var(--col);
+  font-size:var(--role);font-weight:400;line-height:1.2;
+}
+.role span{white-space:nowrap}
+
+/* ---------- theme button + contact index ---------- */
+.foot{position:relative;z-index:2;margin-top:auto;width:var(--col)}
+.theme{
+  position:relative;display:grid;place-items:center;appearance:none;cursor:pointer;
+  width:2.5rem;height:2.5rem;margin:0 0 calc(var(--link) * .5);padding:0;
+  border:1.5px solid var(--ink);border-radius:50%;background:transparent;color:inherit;
+}
+.theme::after{content:"";position:absolute;inset:-.25rem} /* 44px hit area */
+.theme[hidden]{display:none}
+.theme svg{width:1.125rem;height:1.125rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.theme .moon{display:var(--moon)}
+.theme .sun{display:var(--sun)}
+
+.contact{font-style:normal}
+.index{margin:0;font-size:var(--link);container-type:inline-size}
+.row{
+  position:relative;
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem 1rem;
+  padding:.5em 0 .42em;border-bottom:1.5px solid var(--ink);
+}
+.row:first-child{border-top:1.5px solid var(--ink)}
+dt{
+  flex:0 0 calc(var(--label) * 7.6);
+  font:600 var(--label)/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+}
+dd{
+  flex:1 1 0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;
+  min-width:min(100%,calc(11.2em + var(--label) * 6 + 1.75rem)); /* when label + value no longer fit, the value drops under the label */
+}
+.link{
+  margin-right:auto;color:inherit;text-decoration:none;white-space:nowrap;line-height:1.15;
+  font-weight:300;outline:0;
+}
+.link b{font-weight:500} /* the name returns in both addresses */
+.link::after{content:"";position:absolute;inset:0} /* the whole row is the target */
+.go{
+  position:relative;flex:none;display:grid;place-items:center;
+  width:1em;height:1em;pointer-events:none;
+}
+.go::before{ /* a small sun behind the arrow on hover and focus */
+  content:"";position:absolute;inset:-.22em;border-radius:50%;background:var(--spot);
+  transform:scale(0);
+}
+.go svg{
+  position:relative;width:.78em;height:.78em;
+  fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+.copy{
+  position:relative;z-index:1;flex:none;appearance:none;cursor:pointer;
+  margin:0;padding:.5em .7em .45em .86em;border:1.5px solid var(--ink);border-radius:0;
+  background:transparent;color:inherit;
+  font:600 var(--label)/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+}
+.copy::after{content:"";position:absolute;inset:-.6rem -.4rem} /* 44px hit area */
+.copy[hidden]{display:none}
+.copy.is-done{background:var(--ink);color:var(--paper)}
+
+@container (max-width:22.5rem){ /* narrowest phones: the copy button stays, the email arrow goes */
+  .row:first-child .go{display:none}
+}
+
+/* hover and keyboard focus: the small sun appears, and what sits on it is knocked out */
+.row:has(.link:focus-visible) .go::before{transform:scale(1)}
+.row:has(.link:focus-visible) .go svg{stroke:var(--on-spot)}
+.link:focus-visible::after{outline:3px solid var(--ink);outline-offset:4px}
+.copy:focus-visible,.theme:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.link:active{opacity:.7}
+@media (hover:hover){
+  .row:hover .go::before{transform:scale(1)}
+  .row:hover .go svg{stroke:var(--on-spot)}
+  .copy:hover{background:var(--ink);color:var(--paper)}
+  .theme:hover{background:var(--spot);border-color:var(--spot);color:var(--on-spot)}
+}
+
+/* ---------- portrait + spot plate ---------- */
+.figure{
+  position:absolute;z-index:0;right:0;bottom:0;margin:0;
+  height:var(--ph);width:var(--pw);pointer-events:none;
+  /* the disc as a hole, in the portrait's own coordinates */
+  --cut:radial-gradient(circle var(--r) at calc(var(--pw) - var(--dr) - var(--r) + var(--mx)) calc(var(--r) - var(--rise) + var(--my)),transparent calc(100% - .6px),#000 100%);
+}
+.frame{position:absolute;right:0;bottom:0;height:100%;aspect-ratio:777 / 842}
+.disc{
+  position:absolute;border-radius:50%;background:var(--spot);overflow:hidden;
+  width:calc(var(--r) * 2);aspect-ratio:1;top:calc(var(--rise) * -1);right:var(--dr);
+  transform:translate(var(--mx),var(--my));
+}
+.figure img{position:relative;display:block;width:100%;height:100%}
+/* The drawing is printed twice from the same file, used as a stencil:
+   .ink  in the ink colour, with a disc-shaped hole;
+   .knock in the page colour, inside the disc only. Together they flip exactly on the disc's edge.
+   The plain <img> stays underneath for its alt text and as the fallback. */
+.ink,.knock{display:none}
+@supports ((mask-image:url("")) or (-webkit-mask-image:url(""))){
+  .figure img{opacity:0}
+  .ink{display:block;position:absolute;inset:0;-webkit-mask-image:var(--cut);mask-image:var(--cut)}
+  .ink span{
+    position:absolute;inset:0;background:var(--ink);
+    -webkit-mask:url("/me.svg") 0 0/100% 100% no-repeat;mask:url("/me.svg") 0 0/100% 100% no-repeat;
+  }
+  .knock{
+    display:block;position:absolute;top:var(--rise);right:calc(var(--dr) * -1);
+    width:var(--pw);height:var(--ph);background:var(--on-spot);
+    transform:translate(calc(var(--mx) * -1),calc(var(--my) * -1)); /* the drawing stays put while the disc drifts */
+    -webkit-mask:url("/me.svg") 0 0/100% 100% no-repeat;mask:url("/me.svg") 0 0/100% 100% no-repeat;
+  }
+}
+
+/* ---------- stacked: portrait-shaped screens; text first, the portrait takes the rest ---------- */
+@media (max-aspect-ratio:9/10),(max-width:45rem) and (max-aspect-ratio:7/5),(max-width:34rem){
+  :root{
+    --pad:clamp(1.125rem,5.2vw,3.5rem);
+    --name:min(calc(var(--measure) / 4.6),15.5vh); /* two lines; "Haralampi" fills the measure */
+    --link:min(clamp(1.125rem,.5rem + 3.6vw,2.5rem),calc((var(--measure) - 5.5rem) / 10.3)); /* email + Copy always fit */
+    --role:clamp(1.0625rem,.8rem + 1.3vw,1.75rem);
+    --ch:max(var(--vh),calc(72vw + 19rem)); /* below this the page scrolls rather than crushing the portrait */
+  }
+  .card{padding-bottom:0}
+  h1{ /* the name never meets the disc here: plain ink */
+    line-height:.9;margin-top:-.125em;
+    background:none;-webkit-text-fill-color:currentColor;
+  }
+  h1 span{display:block;white-space:normal}
+  .role{max-width:calc(100% - 3.25rem);margin-top:calc(var(--name) * .22)}
+  .foot{margin-top:clamp(1rem,3vh,2.25rem);width:auto}
+  .theme{position:absolute;right:0;bottom:100%;margin:0 0 calc(clamp(1rem,3vh,2.25rem) - .1rem)}
+  .figure{position:relative;right:auto;bottom:auto;flex:1 1 0;min-height:0;width:auto;height:auto;margin:clamp(1rem,4.5vw,3.5rem) calc(var(--pr) * -1) 0 0}
+  .figure{--cut:radial-gradient(ellipse 40% 36.912% at calc(60% - min(var(--pr),9%) + var(--mx)) calc(27.012% + var(--my)),transparent calc(100% - .6px),#000 100%)}
+  .frame{height:min(91%,calc(100vw * 842 / 777))} /* 91%: the disc rises 9.9% above the portrait and must stay inside the figure, clear of the rows */
+  .disc{width:80%;top:-9.9%;right:min(var(--pr),9%)}
+  .knock{top:13.41%;right:calc(-1 * min(var(--pr),11.25%));width:125%;height:auto;aspect-ratio:777 / 842}
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .go::before{transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+  .go svg{transition:transform .28s cubic-bezier(.2,.7,.2,1),stroke .2s}
+  @media (hover:hover){
+    .row:hover .go svg{transform:translateX(.12em)}
+    .row:hover .go.out svg{transform:translate(.08em,-.08em)}
+  }
+}
+
+/* Forced colours and print drop backgrounds, which is what the stencils are made of: fall back to the plain image and plain text. */
+@media (forced-colors:active){
+  .disc,.ink,.card::after{display:none}
+  .figure img{opacity:1}
+  h1{background:none;-webkit-text-fill-color:currentColor}
+  .link{text-decoration:underline}
+}
+@media (forced-colors:active) and (prefers-color-scheme:dark){
+  .figure img{filter:invert(1)}
+}
+@media print{
+  :root:root{--paper:#fff;--ink:#000}
+  .card{height:100vh;min-height:0}
+  .card::after,.copy,.go,.theme,.disc,.ink{display:none}
+  .figure img{opacity:1}
+  h1{background:none;-webkit-text-fill-color:currentColor}
+}
+
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+</style>
 </head>
-
 <body>
-  <section>
-    <div class="left">
-      <h1>Haralampi's GiBbERiSh</h1>
-      <h2>December 2018</h2>
-      <ul>
-        <li><a href="/2018-12/escape-the-color-box/">Escape the color box</a>, if you dare.</li>
-      </ul>
-    </div>
-  </section>
-  <section>
-    <div class="right">
-      <h2>About</h2>
-      <p>I am Haralampi Staykov, creative technologist and technical manager.</p>
-      <p>This website contains thoughts as offerings to the one who wants to read them. </p>
-      <p>I don't claim to know
-        better, nor I want to convince you into anything. The world is as is. I wander
-        in it the same way you do. </p>
-      <p>Thoughts can light a path. Taking that path or choosing another, is how we walk our
-        way. </p>
-      <p>You can contact me on <a href="https://www.linkedin.com/in/haralampi/">LinkedIn</a> or send me an <a
-          href="mailto:work@haralampi.com">email</a>.</p>
-    </div>
-  </section>
-  <section>
-    <div class="center">
-      <h2>What's with the background?</h2>
-      <p>I do most of my work in my studio.</p>
-      <p>This website background is an invitation into my world.</p>
-      <p>Welcome.</p>
-    </div>
-  </section>
-</body>
+<main class="card">
+  <h1><span>Haralampi</span> <span>Staykov</span></h1>
+  <p class="role"><span>Creative technologist</span> <span>&amp; technical manager</span></p>
 
+  <div class="foot">
+    <button class="theme" type="button" hidden aria-label="Switch to dark theme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.2v2.3M12 19.5v2.3M2.2 12h2.3M19.5 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M5.1 18.9l1.6-1.6M17.3 6.7l1.6-1.6"/></svg>
+    </button>
+    <address class="contact">
+      <dl class="index">
+        <div class="row">
+          <dt>Email</dt>
+          <dd>
+            <a class="link" href="mailto:work@haralampi.com">work@<b>haralampi</b>.com</a>
+            <button class="copy" type="button" hidden aria-label="Copy email address">Copy</button>
+            <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h17M13.5 5.5 20 12l-6.5 6.5"/></svg></span>
+          </dd>
+        </div>
+        <div class="row">
+          <dt>LinkedIn</dt>
+          <dd>
+            <a class="link" href="https://www.linkedin.com/in/haralampi/" rel="me noopener">linkedin.com/in/<b>haralampi</b></a>
+            <span class="go out" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8.5 6H18v9.5"/></svg></span>
+          </dd>
+        </div>
+      </dl>
+      <span class="sr" role="status" aria-live="polite" id="status"></span>
+    </address>
+  </div>
+
+  <figure class="figure">
+    <div class="frame">
+      <span class="disc" aria-hidden="true"><span class="knock"></span></span>
+      <span class="ink" aria-hidden="true"><span></span></span>
+      <img src="/me.svg" width="777" height="842" alt="Stylised line portrait of Haralampi Staykov" decoding="async">
+    </div>
+  </figure>
+</main>
+
+<script>
+/* Progressive enhancement only: a "copy" button for the email address when the clipboard API exists. */
+(function(){
+  var b=document.querySelector('.copy'),s=document.getElementById('status'),t;
+  if(!b||!navigator.clipboard||!navigator.clipboard.writeText)return;
+  b.hidden=false;
+  function reset(){b.textContent='Copy';b.classList.remove('is-done');if(s)s.textContent=''}
+  function say(label,done,msg){
+    b.textContent=label;b.classList.toggle('is-done',done);if(s)s.textContent=msg;
+    clearTimeout(t);t=setTimeout(reset,1800);
+  }
+  b.addEventListener('click',function(){
+    navigator.clipboard.writeText('work@haralampi.com').then(function(){
+      say('Copied',true,'Email address copied to clipboard');
+    },function(){
+      /* clipboard refused: select the address so it can be copied by hand */
+      var r=document.createRange();r.selectNodeContents(document.querySelector('.link'));
+      var sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+      say('Copy',false,'Email address selected, ready to copy.');
+    });
+  });
+})();
+
+/* Theme button. Without it (or without scripts) the page simply follows the system setting. */
+(function(){
+  var b=document.querySelector('.theme'),root=document.documentElement;
+  if(!b||!window.matchMedia)return;
+  var sys=matchMedia('(prefers-color-scheme: dark)'),metas=document.querySelectorAll('meta[name="theme-color"]');
+  function chosen(){var t=root.getAttribute('data-theme');return t==='dark'||t==='light'?t:null}
+  function sync(){
+    var c=chosen(),dark=(c||(sys.matches?'dark':'light'))==='dark';
+    b.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
+    /* browser chrome colour: forced to the chosen theme, otherwise left to the two media-scoped tags */
+    for(var i=0;i<metas.length;i++)metas[i].content=c?(dark?'#101b30':'#f1e9d8'):(i?'#101b30':'#f1e9d8');
+    return dark;
+  }
+  b.hidden=false;
+  b.addEventListener('click',function(){
+    var next=sync()?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('theme',next)}catch(e){}
+    sync();
+  });
+  if(sys.addEventListener)sys.addEventListener('change',sync);
+  sync();
+})();
+
+/* The disc drifts a little towards the pointer, so the line where things flip from ink to page colour moves with it.
+   Decoration only: skipped when reduced motion is requested. */
+(function(){
+  var card=document.querySelector('.card'),disc=document.querySelector('.disc');
+  if(!card||!disc||!window.matchMedia||!window.requestAnimationFrame)return;
+  var calm=matchMedia('(prefers-reduced-motion: reduce)'),x=0,y=0,tx=0,ty=0,raf=0;
+  function step(){
+    x+=(tx-x)*.1;y+=(ty-y)*.1;
+    if(Math.abs(tx-x)<.05&&Math.abs(ty-y)<.05){x=tx;y=ty;raf=0}else raf=requestAnimationFrame(step);
+    card.style.setProperty('--mx',x.toFixed(2)+'px');card.style.setProperty('--my',y.toFixed(2)+'px');
+  }
+  function aim(nx,ny){ /* nx, ny: pointer position from -1 to 1 across the window */
+    var reach=disc.offsetWidth*.04; /* 8% of the radius */
+    tx=nx*reach;ty=ny*reach;
+    if(!raf)raf=requestAnimationFrame(step);
+  }
+  function rest(){aim(0,0)}
+  addEventListener('pointermove',function(e){
+    if(calm.matches)return rest();
+    aim(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);
+  },{passive:true});
+  document.documentElement.addEventListener('pointerleave',rest);
+  addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')rest()});
+  addEventListener('pointercancel',rest);
+  addEventListener('blur',rest);
+})();
+</script>
+</body>
 </html>
