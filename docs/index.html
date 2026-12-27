@@ -396,31 +396,87 @@ dd{
   sync();
 })();
 
-/* The disc drifts a little towards the pointer, so the line where things flip from ink to page colour moves with it.
-   Decoration only: skipped when reduced motion is requested. */
+/* The disc drifts a little towards the pointer, and on a phone it also slides the way the phone is tilted, so the line
+   where things flip from ink to page colour moves with it. Tilt is read only where the browser hands it over without
+   asking (Android). iPhones give it out only after a permission prompt, which this page never raises, so there the
+   listener simply never hears anything and the disc floats slowly by itself instead.
+   Decoration only: all of it is skipped when reduced motion is requested. */
 (function(){
   var card=document.querySelector('.card'),disc=document.querySelector('.disc');
   if(!card||!disc||!window.matchMedia||!window.requestAnimationFrame)return;
-  var calm=matchMedia('(prefers-reduced-motion: reduce)'),x=0,y=0,tx=0,ty=0,raf=0;
+  var calm=matchMedia('(prefers-reduced-motion: reduce)'),x=0,y=0,tx=0,ty=0,raf=0,reach=0,wx=0,wy=0,
+      px=0,py=0, /* pointer: -1 to 1 across the window */
+      qx=0,qy=0, /* tilt: -1 to 1, away from the way the phone is being held */
+      fx=0,fy=0, /* floating by itself: -1 to 1 */
+      tilt=0;    /* set once a real tilt reading has arrived */
+  function lim(v){return v<-1?-1:v>1?1:v===v?v:0} /* a broken reading (not a number) counts as no tilt */
   function step(){
     x+=(tx-x)*.1;y+=(ty-y)*.1;
     if(Math.abs(tx-x)<.05&&Math.abs(ty-y)<.05){x=tx;y=ty;raf=0}else raf=requestAnimationFrame(step);
-    card.style.setProperty('--mx',x.toFixed(2)+'px');card.style.setProperty('--my',y.toFixed(2)+'px');
+    /* Write whole device pixels (half CSS pixels on 1x screens), and only when they change: a hand-held phone never
+       stops trembling, and every write restyles the card and repaints the portrait. */
+    var d=Math.max(window.devicePixelRatio||1,2),sx=Math.round(x*d),sy=Math.round(y*d);
+    if(sx!==wx){wx=sx;card.style.setProperty('--mx',(sx/d).toFixed(3)+'px')}
+    if(sy!==wy){wy=sy;card.style.setProperty('--my',(sy/d).toFixed(3)+'px')}
   }
-  function aim(nx,ny){ /* nx, ny: pointer position from -1 to 1 across the window */
-    var reach=disc.offsetWidth*.04; /* 8% of the radius */
-    tx=nx*reach;ty=ny*reach;
-    if(!raf)raf=requestAnimationFrame(step);
+  function aim(){
+    var on=!calm.matches;
+    tx=on?lim(px+qx+fx)*reach:0;ty=on?lim(py+qy+fy)*reach:0;
+    if(!raf&&(tx!==x||ty!==y))raf=requestAnimationFrame(step);
   }
-  function rest(){aim(0,0)}
+  function measure(){reach=disc.offsetWidth*.04;aim()} /* 8% of the radius */
+  function point(nx,ny){px=nx;py=ny;aim()}
+  function rest(){point(0,0)}
+  measure();
+  addEventListener('resize',measure);
   addEventListener('pointermove',function(e){
-    if(calm.matches)return rest();
-    aim(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);
+    point(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);
   },{passive:true});
   document.documentElement.addEventListener('pointerleave',rest);
   addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')rest()});
   addEventListener('pointercancel',rest);
   addEventListener('blur',rest);
+
+  /* Floating. Where there is nothing to hover with and no tilt reading comes (iPhones; Android with the sensors
+     blocked), the disc wanders slowly by itself, on a path that takes minutes to repeat. It stops for good as soon as
+     a tilt reading arrives. */
+  var touch=matchMedia('(hover: none)'),ft=0,fl=0,fr=0;
+  function float(now){
+    if(calm.matches||!touch.matches||tilt){fr=fl=0;fx=fy=0;return aim()}
+    ft+=Math.min(now-(fl||now),100)/1000;fl=now; /* seconds afloat; a late frame (the page was hidden) counts as a short one */
+    fx=Math.sin(ft*6.2832/13)*.85;fy=Math.sin(ft*6.2832/19)*.85; /* one sway takes 13 s across, 19 s up and down */
+    aim();fr=requestAnimationFrame(float);
+  }
+  function drift(){aim();if(!fr)fr=requestAnimationFrame(float)}
+  drift();
+  if(calm.addEventListener){calm.addEventListener('change',drift);touch.addEventListener('change',drift)}
+
+  /* Tilt. From the two tilt angles work out which way is downhill across the screen, and let the disc slide that way.
+     Only the change from the resting hold counts, and the resting hold slowly follows the phone, so the disc settles
+     back in its place however the phone ends up being held.
+     Phones and tablets only: desktop browsers that block motion sensors (Brave by default, locked-down Edge and Chrome)
+     show a "blocked from using motion sensors" icon in the address bar as soon as a page listens for tilt. */
+  var uad=navigator.userAgentData;
+  if(uad&&!uad.mobile&&!/Android/.test(navigator.userAgent))return;
+  var RAD=Math.PI/180,bx=0,by=0,lx=0,ly=0,seen=0,turned=0,idle=0;
+  /* Browsers stop sending readings while the phone lies perfectly still, so the slow follow above would stall with
+     the disc off-centre: after a second of silence, take the way it lies now as the resting hold. */
+  function settle(){bx=lx;by=ly;qx=qy=0;aim()}
+  addEventListener('deviceorientation',function(e){
+    if(typeof e.beta!=='number'||typeof e.gamma!=='number')return; /* no sensor behind the event */
+    tilt=1;
+    var b=e.beta*RAD,g=e.gamma*RAD,
+        deg=(screen.orientation&&screen.orientation.angle)||window.orientation||0,a=deg*RAD,
+        dx=Math.sin(g)*Math.cos(b),dy=-Math.sin(b), /* downhill along the phone's own axes: x to its right, y to its top */
+        vx=dx*Math.cos(a)-dy*Math.sin(a),           /* the same along the screen as it is turned now: x to the right */
+        vy=-(dx*Math.sin(a)+dy*Math.cos(a)),        /* and y down the page */
+        t=e.timeStamp,dt=t-seen,k;
+    if(!seen||dt<0||dt>1000||deg!==turned){bx=vx;by=vy;turned=deg} /* first reading, back after a pause, or screen turned */
+    else{k=Math.min(1,dt/3000);bx+=(vx-bx)*k;by+=(vy-by)*k}
+    seen=t;lx=vx;ly=vy;clearTimeout(idle);idle=setTimeout(settle,1000);
+    qx=lim((vx-bx)/.15);qy=lim((vy-by)/.15); /* held as phones usually are, about 15 degrees of tilt gives the full drift */
+    aim();
+  });
 })();
 </script>
 </body>
